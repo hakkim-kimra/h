@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Letter For You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@600&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* --- 1. The Attractive Starry Background --- */
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+        }
+
+        /* --- 2. The Envelope Container --- */
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            transition: transform 0.5s;
+        }
+
+        /* The Envelope Body */
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #ff4d4d; /* Passion Red */
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* The Triangle Flap (Lid) */
+        .lid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #ff1a1a; /* Darker Red */
+            transform-origin: top;
+            transition: transform 0.6s ease-in-out;
+            z-index: 5;
+        }
+
+        /* The Left/Right Folds */
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid transparent;
+            border-left: 150px solid #ff3333;
+            z-index: 3;
+            border-radius: 5px 0 0 10px;
+        }
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-top: 100px solid transparent;
+            border-bottom: 100px solid transparent;
+            border-right: 150px solid #ff3333;
+            z-index: 3;
+            border-radius: 0 5px 10px 0;
+        }
+
+        /* The Bottom Fold */
+        .bottom-pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 110px solid #e60000;
+            z-index: 4;
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* The Actual Letter */
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            width: 260px;
+            height: 180px;
+            background: #fffdf0; /* Paper color */
+            border-radius: 5px;
+            z-index: 2;
+            transition: all 1s ease-in-out;
+            padding: 20px;
+            text-align: center;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .letter p {
+            font-size: 10px;
+            color: #555;
+            margin-top: 10px;
+            opacity: 0.5; /* Blurred text initially */
+            filter: blur(1px);
+        }
+
+        /* --- Animation States --- */
+        .wrapper.open .lid {
+            transform: rotateX(180deg);
+            z-index: 1; /* Moves behind the letter */
+            transition-delay: 0s;
+        }
+
+        .wrapper.open .letter {
+            /* Slide up and Expand */
+            transform: translateY(-50px);
+            z-index: 20;
+            transition-delay: 0.4s;
+            height: 80vh; /* Expands to fill screen */
+            width: 90vw;
+            left: -10vw; /* Center it */
+            top: -20vh;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+        
+        /* Mobile Adjustment for centering */
+        @media (max-width: 400px) {
+            .wrapper.open .letter {
+                left: -35px; /* Adjust to center on small phones */
+                width: 320px;
+            }
+        }
+
+        /* Text Styling inside the Open Letter */
+        .wrapper.open .letter-content {
+            opacity: 1;
+            filter: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+        }
+
+        .hidden-text { display: none; }
+        
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            color: #d63031;
+            margin-bottom: 20px;
+        }
+        
+        .type-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: #2d3436;
+            line-height: 1.6;
+            text-align: left;
+            width: 100%;
+        }
+
+        .tap-instruction {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            font-size: 0.9rem;
+            animation: bounce 2s infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-10px);}
+            60% {transform: translateY(-5px);}
+        }
+
+        .signature {
+            margin-top: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_c8c8a73467.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="wrapper" id="envelope" onclick="openLetter()">
+        
+        <div class="lid"></div>
+        <div class="letter" id="letterPaper">
+            <p>A message for you...</p>
+            
+            <div class="letter-content hidden-text" id="realContent">
+                <h1>Happy New Year</h1>
+                <div class="type-text" id="typingArea"></div>
+                <div class="signature">With love,<br><b>[Your Name]</b></div>
+            </div>
+        </div>
+        <div class="envelope"></div>
+        <div class="bottom-pocket"></div>
+        
+        <div class="tap-instruction" id="instruction">Tap the envelope to open</div>
+    </div>
+
+    <script>
+        // --- 1. THE MESSAGE (Edit this) ---
+        // I wrote this to be romantic but safe ("Just friend" boundary but very sweet)
+        const myMessage = `
+        Dear Bestie,
+        <br><br>
+        As the clock ticks towards 2026, I found myself thinking about the things I'm most grateful for. And the answer was simple: <b>You.</b>
+        <br><br>
+        You have this amazing way of making the world a little brighter just by being in it. My fondest memories of this year all have your smile in them.
+        <br><br>
+        I don't know what the future holds, but I hope your year is as beautiful and special as you are to me.
+        <br><br>
+        Always here for you. ❤️
+        `;
+        // ----------------------------------
+
+        let isOpen = false;
+
+        function openLetter() {
+            if (isOpen) return;
+            isOpen = true;
+
+            // 1. Play Music
+            const audio = document.getElementById('bgMusic');
+            audio.volume = 0.5;
+            audio.play();
+
+            // 2. Hide instruction
+            document.getElementById('instruction').style.display = 'none';
+
+            // 3. Animate Envelope
+            const wrapper = document.getElementById('envelope');
+            wrapper.classList.add('open');
+
+            // 4. Show Real Content inside Letter
+            setTimeout(() => {
+                document.querySelector('.letter p').style.display = 'none'; // hide blurred text
+                document.getElementById('realContent').classList.remove('hidden-text');
+                
+                // Start Typing
+                typeWriter(myMessage, 'typingArea');
+            }, 600); // Wait for letter to slide out
+        }
+
+        function typeWriter(text, elementId) {
+            const element = document.getElementById(elementId);
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    if (text.substring(i).startsWith('<')) {
+                        let tagEnd = text.indexOf('>', i);
+                        element.innerHTML += text.substring(i, tagEnd + 1);
+                        i = tagEnd + 1;
+                    } else {
+                        element.innerHTML += text.charAt(i);
+                        i++;
+                    }
+                    setTimeout(type, 40); 
+                }
+            }
+            type();
+        }
+
+        /* --- BACKGROUND PARTICLE SYSTEM (Stars) --- */
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let stars = [];
+        const numStars = 150;
+
+        class Star {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedY = Math.random() * 0.5 + 0.1; // Falling speed
+                this.opacity = Math.random();
+            }
+            update() {
+                this.y -= this.speedY; // Move UP for magical floating effect
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+                this.opacity += (Math.random() - 0.5) * 0.1;
+                if (this.opacity < 0) this.opacity = 0;
+                if (this.opacity > 1) this.opacity = 1;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initStars() {
+            for (let i = 0; i < numStars; i++) {
+                stars.push(new Star());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        initStars();
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
